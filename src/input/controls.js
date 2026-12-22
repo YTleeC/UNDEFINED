@@ -1,6 +1,6 @@
 const view = $('view');
 const lookHint = $('lookHint');
-const freeHint = '화면 클릭 · 마우스로 좌우 둘러보기 / Esc · 커서로 돌아가기';
+const freeHint = '화면 클릭: 마우스 시점 · 드래그: 수동 회전 · Esc: 커서';
 const fullTurn = 2 * Math.PI;
 const radiansPerPixel = 0.0025;
 
@@ -9,11 +9,38 @@ function resetMovement() {
 }
 
 function lockFailed() {
-  lookHint.textContent = '마우스 시점 잠금을 사용할 수 없습니다. 좌우 방향키로 회전하세요.';
+  lookHint.textContent = '마우스 시점 잠금을 사용할 수 없습니다. 화면을 누른 채 좌우로 드래그하세요.';
 }
 
+let dragId = null;
+let dragStart = 0;
+let previousX = 0;
+let dragged = false;
+
+view.style.touchAction = 'none';
+view.addEventListener('pointerdown', event => {
+  if (!active || event.button !== 0 || dragId !== null || document.pointerLockElement === view) return;
+  dragId = event.pointerId;
+  previousX = dragStart = event.clientX;
+  dragged = false;
+  view.setPointerCapture(dragId);
+});
+view.addEventListener('pointermove', event => {
+  if (!active || event.pointerId !== dragId || document.pointerLockElement === view) return;
+  if (!dragged && Math.abs(event.clientX - dragStart) < 3) return;
+  dragged = true;
+  a = (a + (event.clientX - previousX) * 0.007) % fullTurn;
+  previousX = event.clientX;
+});
+function finishDrag(event) {
+  if (event.pointerId === dragId) dragId = null;
+}
+view.addEventListener('pointerup', finishDrag);
+view.addEventListener('pointercancel', finishDrag);
+view.addEventListener('lostpointercapture', finishDrag);
+
 view.addEventListener('click', async event => {
-  if (!active || event.pointerType === 'touch' || document.pointerLockElement === view) return;
+  if (dragged || !active || event.pointerType === 'touch' || document.pointerLockElement === view) return;
   if (!view.requestPointerLock) return lockFailed();
   view.focus({preventScroll: true});
   try {
