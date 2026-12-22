@@ -1,66 +1,80 @@
 const view = $('view');
+const overlay = $('overlay');
 const lookHint = $('lookHint');
-const freeHint = '화면 클릭: 마우스 시점 · 드래그: 수동 회전 · Esc: 커서';
-const fullTurn = 2 * Math.PI;
-const radiansPerPixel = 0.0025;
+let exploring = false;
+let pitch = 0;
+let wasLocked = false;
 
 function resetMovement() {
   for (const key of Object.keys(keys)) keys[key] = false;
 }
-
-function lockFailed() {
-  lookHint.textContent = '마우스 시점 잠금을 사용할 수 없습니다. 화면을 누른 채 좌우로 드래그하세요.';
+function rotate(dx, dy) {
+  a = (a + dx * 0.0025) % (2 * Math.PI);
+  pitch = Math.max(-104, Math.min(104, pitch - dy * 0.55));
 }
-
-let dragId = null;
-let dragStart = 0;
-let previousX = 0;
-let dragged = false;
-
-view.style.touchAction = 'none';
-view.addEventListener('pointerdown', event => {
-  if (!active || event.button !== 0 || dragId !== null || document.pointerLockElement === view) return;
-  dragId = event.pointerId;
-  previousX = dragStart = event.clientX;
-  dragged = false;
-  view.setPointerCapture(dragId);
-});
-view.addEventListener('pointermove', event => {
-  if (!active || event.pointerId !== dragId || document.pointerLockElement === view) return;
-  if (!dragged && Math.abs(event.clientX - dragStart) < 3) return;
-  dragged = true;
-  a = (a + (event.clientX - previousX) * 0.007) % fullTurn;
-  previousX = event.clientX;
-});
-function finishDrag(event) {
-  if (event.pointerId === dragId) dragId = null;
-}
-view.addEventListener('pointerup', finishDrag);
-view.addEventListener('pointercancel', finishDrag);
-view.addEventListener('lostpointercapture', finishDrag);
-
-view.addEventListener('click', async event => {
-  if (dragged || !active || event.pointerType === 'touch' || document.pointerLockElement === view) return;
-  if (!view.requestPointerLock) return lockFailed();
-  view.focus({preventScroll: true});
-  try {
-    await view.requestPointerLock();
-  } catch {
-    lockFailed();
-  }
-});
-
-document.addEventListener('pointerlockerror', lockFailed);
-document.addEventListener('pointerlockchange', () => {
+function panel(tab) {
+  exploring = false;
   resetMovement();
-  lookHint.textContent = document.pointerLockElement === view
-    ? '마우스 시점 사용 중 · Esc를 누르면 심문과 메뉴를 사용할 수 있습니다.'
-    : freeHint;
+  if (document.pointerLockElement === view) document.exitPointerLock();
+  overlay.hidden = false;
+  for (const id of ['map','talk','book','final']) $(id).hidden = id !== tab;
+  if (tab === 'final' && active && !$('report').hasChildNodes()) report();
+  $('back').hidden = !active;
+  lookHint.textContent = '';
+  overlay.querySelector('button').focus();
+}
+function explore() {
+  if (!active) return;
+  overlay.hidden = true;
+  exploring = true;
+  view.focus();
+  lookHint.textContent = 'WASD 이동 · E 조사 · Tab 단말';
+  if (!matchMedia('(pointer:fine)').matches || document.pointerLockElement === view) return;
+  try { Promise.resolve(view.requestPointerLock?.()).catch(() => {}); } catch {}
+}
+function beginCase(resume) {
+  start(resume);
+  if (active) explore();
+  else panel('final');
+}
+document.addEventListener('pointerlockchange', () => {
+  const locked = document.pointerLockElement === view;
+  if (locked && !exploring) document.exitPointerLock();
+  if (!locked && wasLocked && exploring && active) panel('map');
+  wasLocked = locked;
 });
 document.addEventListener('mousemove', event => {
-  if (active && document.pointerLockElement === view) {
-    a = (a + event.movementX * radiansPerPixel) % fullTurn;
+  if (!active || !exploring) return;
+  if (document.pointerLockElement === view || event.target === view)
+    rotate(event.movementX || 0, event.movementY || 0);
+});
+view.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch' && active && exploring)
+    rotate(event.movementX, event.movementY);
+});
+view.addEventListener('click', explore);
+addEventListener('keydown', event => {
+  if ($('game').hidden || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+  if (event.key === 'Tab' && exploring) {
+    event.preventDefault();
+    panel('map');
+    return;
   }
+  if (!active || !exploring) return;
+  if (event.key === 'Escape') { panel('map'); return; }
+  keys[event.key.length === 1 ? event.key.toLowerCase() : event.key] = true;
+  if (event.code === 'KeyE' && !event.repeat) inspect();
+});
+addEventListener('keyup', event => {
+  keys[event.key.length === 1 ? event.key.toLowerCase() : event.key] = false;
 });
 addEventListener('blur', resetMovement);
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;keys[e.key]=true;if(e.key==='e')inspect()});addEventListener('keyup',e=>keys[e.key]=false);document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.k]=false});setInterval(()=>{if(active)save()},2000);requestAnimationFrame(frame);
+document.querySelectorAll('[data-k]').forEach(button => {
+  button.onpointerdown = event => {
+    button.setPointerCapture(event.pointerId);
+    keys[button.dataset.k] = true;
+  };
+  button.onpointerup = button.onpointercancel = () => { keys[button.dataset.k] = false; };
+});
+setInterval(() => { if (active) save(); }, 2000);
+requestAnimationFrame(frame);

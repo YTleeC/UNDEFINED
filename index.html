@@ -1,18 +1,30 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNDEFINED</title><link rel="stylesheet" href="./src/ui/game.css"><main><div id="menu"><h1>UNDEFINED</h1><p>CHAPTER 01 / 폐기 명령</p><p>기밀 연구시설. 프로젝트 책임자가 사망했다. 외부 통신은 차단되었다.</p><select id="difficulty"><option value="easy">쉬움 · 무제한</option><option value="normal">보통 · 20분</option><option value="hard">어려움 · 15분</option></select><button onclick="start(false)">새 사건</button><button onclick="start(true)">이어하기</button><p><small>WASD 이동 · 마우스 또는 방향키 회전 · E 조사 · 모바일 화면 버튼</small></p></div><div id="game" hidden><div id="hud"><b>UNDEFINED / <span id="room"></span></b><span id="clock"></span></div><canvas tabindex="0" aria-label="연구소 탐색 화면" aria-describedby="lookHint" id="view" width="640" height="360"></canvas><small id="lookHint" role="status">화면 클릭: 마우스 시점 · 드래그: 수동 회전 · Esc: 커서</small><div id="controls"><button data-k="a">← 이동</button><button data-k="w">↑ 전진</button><button data-k="s">↓ 후진</button><button data-k="d">이동 →</button><button data-k="ArrowLeft">↶</button><button data-k="ArrowRight">↷</button><button onclick="inspect()">E 조사</button></div><section><div id="travel"></div><div id="actions"></div><div id="log"></div><input id="question" placeholder="용의자에게 질문"><button onclick="ask()">질문</button><select id="present"></select><button onclick="showEvidence()">증거 제시</button></section><section><b>수사 기록</b><div id="evidence"></div><textarea id="notes" placeholder="추리 및 증거 연결 메모" style="width:100%;background:#101713;color:white" oninput="save()"></textarea><button onclick="verify()">중간 추리 점검</button><button onclick="report()">최종 추리</button><button onclick="save();location.reload()">메뉴</button><div id="report"></div></section></div></main><script src="./src/world/rooms.js"></script>
-<script src="./src/characters/roster.js"></script>
-<script src="./src/evidence/clues.js"></script>
-<script src="./src/core/state.js"></script>
-<script src="./src/world/layout.js"></script>
-<script src="./src/save/storage.js"></script>
-<script src="./src/core/session.js"></script>
-<script src="./src/ui/log.js"></script>
-<script src="./src/world/travel.js"></script>
-<script src="./src/evidence/collect.js"></script>
-<script src="./src/dialogue/interview.js"></script>
-<script src="./src/deduction/review.js"></script>
-<script src="./src/ending/report.js"></script>
-<script src="./src/characters/models.js"></script>
-<script src="./src/rendering/scene.js"></script>
-<script src="./src/core/loop.js"></script>
-<script src="./src/psychology/reactions.js"></script>
-<script src="./src/input/controls.js?v=mouse2"></script></html>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNDEFINED</title><link rel="stylesheet" href="./src/ui/game.css?v=fps3"><main><div id="menu"><h1>UNDEFINED</h1><p>CHAPTER 01 / 폐기 명령</p><p>기밀 연구시설. 프로젝트 책임자가 사망했다. 외부 통신은 차단되었다.</p><select id="difficulty"><option value="easy">쉬움 · 무제한</option><option value="normal">보통 · 20분</option><option value="hard">어려움 · 15분</option></select><button onclick="beginCase(false)">새 사건</button><button onclick="beginCase(true)">이어하기</button><p><small>WASD 이동 · 마우스 시점 · E 조사 · Tab 수사 단말</small></p></div><div id="game" hidden>
+<canvas id="view" tabindex="0" width="640" height="360" aria-label="연구소 탐색"></canvas>
+<header id="hud"><b id="room"></b><span id="clock"></span></header>
+<div id="overlay" hidden>
+<nav aria-label="수사 단말"><button onclick="panel('map')">지도</button><button onclick="panel('talk')">심문</button><button onclick="panel('book')">수사 수첩</button><button onclick="panel('final')">최종 추리</button><button id="back" onclick="explore()">탐색 재개</button></nav>
+<section id="map"><h2>연구소 지도</h2><div id="travel"></div></section>
+<section id="talk" hidden><h2>심문</h2><p id="actions"></p><form onsubmit="event.preventDefault();ask()"><input id="question" placeholder="용의자에게 질문" aria-label="질문"><button>질문</button></form><select id="present" aria-label="제시할 증거"></select><button onclick="showEvidence()">증거 제시</button></section>
+<section id="book" hidden><h2>수사 수첩</h2><div id="evidence"></div><textarea id="notes" aria-label="추리 메모" placeholder="추리 메모" oninput="save()"></textarea><button onclick="verify()">중간 추리 점검</button></section>
+<section id="final" hidden><h2>최종 추리</h2><div id="report"></div></section>
+<div id="log" role="log"></div><button onclick="save();location.reload()">메인 메뉴</button></div>
+<footer><span id="lookHint"></span><button onclick="panel('map')">Tab · 단말</button></footer>
+<div id="touch"><button data-k="w">▲</button><button data-k="s">▼</button><button data-k="a">◀</button><button data-k="d">▶</button><button onclick="inspect()">조사</button></div>
+</div></main><script src="./src/world/rooms.js?v=fps3"></script>
+<script src="./src/characters/roster.js?v=fps3"></script>
+<script src="./src/evidence/clues.js?v=fps3"></script>
+<script src="./src/core/state.js?v=fps3"></script>
+<script src="./src/world/layout.js?v=fps3"></script>
+<script src="./src/save/storage.js?v=fps3"></script>
+<script src="./src/core/session.js?v=fps3"></script>
+<script src="./src/ui/log.js?v=fps3"></script>
+<script src="./src/world/travel.js?v=fps3"></script>
+<script src="./src/evidence/collect.js?v=fps3"></script>
+<script src="./src/dialogue/interview.js?v=fps3"></script>
+<script src="./src/deduction/review.js?v=fps3"></script>
+<script src="./src/ending/report.js?v=fps3"></script>
+<script src="./src/characters/models.js?v=fps3"></script>
+<script src="./src/rendering/scene.js?v=fps3"></script>
+<script src="./src/core/loop.js?v=fps3"></script>
+<script src="./src/psychology/reactions.js?v=fps3"></script>
+<script src="./src/input/controls.js?v=fps3"></script></html>
