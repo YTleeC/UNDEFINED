@@ -1,0 +1,2 @@
+function inspect(){if(st.done)return;if(Math.hypot(x-8,y-4.5)>2){log('녹색 조사 지점에 가까이 접근하십시오.');return}if(!st.found.includes(st.r)){st.found.push(st.r);log(clues[st.r]);refresh();save()}else log(clues[st.r])}
+function refresh(){$('evidence').textContent=st.found.map(i=>rooms[i]+' / '+clues[i]).join('\n');$('evidence').style.whiteSpace='pre-wrap';$('present').innerHTML=st.found.map(i=>'<option value="'+i+'">'+rooms[i]+'</option>').join('')}
