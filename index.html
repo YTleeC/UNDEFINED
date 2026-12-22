@@ -19,7 +19,81 @@ function verify(){log(st.found.length<5?'증거가 부족합니다. 물리적 �
 function report(){$('report').innerHTML='<p>범인 <select id="culprit">'+people.filter(Boolean).map(p=>'<option>'+p+'</option>').join('')+'</select></p><p>동기 <select id="motive"><option>개인적 복수</option><option>연구 폐기 방지</option><option>금전적 이익</option></select></p><p>피해자의 정체 <select id="identity"><option>인간</option><option>초기 AI</option></select></p><p>근거 설명 <input id="reason"></p><button onclick="submitReport()">제출</button>'}
 function submitReport(){if($('culprit').value!=='빅터 케인'||$('motive').selectedIndex!==1||$('identity').selectedIndex!==1||![1,5,10,13].every(i=>st.found.includes(i))||!$('reason').value.trim()){log('추리가 완성되지 않았습니다. 추가 조사 또는 가설 수정이 필요합니다.');return}st.done=true;save();ending()}
 function ending(){active=false;$('report').textContent='사건 해결 / 등급 '+(st.found.length>=13?'S':st.found.length>=10?'A':'B')+' — 빅터 케인은 연구 폐기를 막기 위해 외부 지시에 따랐다. 새로운 수사 명령이 도착한다. 첨부 기록에는 당신의 기억과 일치하는 내용이 있다. CHAPTER 02 / 개발 예정.';log('CHAPTER 01 COMPLETE')}
-function draw(){ctx.fillStyle='#242d2a';ctx.fillRect(0,0,640,180);ctx.fillStyle='#333832';ctx.fillRect(0,180,640,180);let depth=[];for(let i=0;i<320;i++){let ang=a+(i/320-.5)*1.05,d=.03;while(d<20&&!wall(x+Math.cos(ang)*d,y+Math.sin(ang)*d))d+=.035;d*=Math.cos(ang-a);depth[i]=d;let h=Math.min(900,310/d),shade=Math.max(20,130-d*12);ctx.fillStyle='rgb('+shade+','+(shade+9)+','+(shade+4)+')';ctx.fillRect(i*2,180-h/2,2,h);if(i%16===0){ctx.fillStyle='#0002';ctx.fillRect(i*2,180-h/2,2,h)}}let dx=8-x,dy=4.5-y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-a;ang=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(ang)<.53){let sx=320+ang/1.05*640,sz=Math.min(150,95/dist);if(depth[Math.max(0,Math.min(319,Math.floor(sx/2)))]>dist*.85){ctx.fillStyle='#78aa8a';ctx.fillRect(sx-sz/2,180,sz,sz*.7);ctx.fillStyle='#e1f5dd';ctx.font='12px monospace';ctx.fillText('E / 조사',sx-25,175)}}ctx.fillStyle='#fff';ctx.fillRect(318,178,4,4);ctx.fillStyle='#0004';for(let i=0;i<360;i+=4)ctx.fillRect(0,i,640,1)}
+
+/* Elliptical cross-sections form the original character meshes. Coordinates are in metres. */
+const castDesigns = {
+  1: {coat:'#344754', hair:'#39302e', skin:'#be9176', accent:'#d1ae66', width:.29},
+  6: {coat:'#bdc8bd', hair:'#89908c', skin:'#c69b80', accent:'#446a63', width:.23},
+  7: {coat:'#334342', hair:'#643e32', skin:'#d4a184', accent:'#bd8368', width:.21},
+  8: {coat:'#a29a88', hair:'#312b31', skin:'#c99f89', accent:'#835c70', width:.215},
+  9: {coat:'#aabdc1', hair:'#634838', skin:'#d3ab92', accent:'#4d7787', width:.22}
+};
+function buildSuspect(room) {
+  const {coat,hair,skin,accent,width}=castDesigns[room];
+  const faces=[];
+  function rings(cx,cz,levels,color,n=8) {
+    const rows=levels.map(([h,w,d,offset=0])=>Array.from({length:n},(_,j)=>{
+      const angle=(j+.5)*Math.PI*2/n;
+      return [cx+offset+w*Math.sin(angle),h,cz+d*Math.cos(angle)];
+    }));
+    for(let k=1;k<rows.length;k++) for(let j=0;j<n;j++){
+      const next=(j+1)%n;
+      const light=.84+.16*Math.cos((j+1)*2*Math.PI/n-.7);
+      const rgb=[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*light));
+      faces.push({points:[rows[k-1][j],rows[k-1][next],rows[k][next],rows[k][j]],color:'rgb('+rgb.join(',')+')'});
+    }
+    faces.push({points:rows.at(-1),color},{points:rows[0],color});
+  }
+  for(const side of [-1,1]){
+    rings(side*.11,.045,[[.02,.093,.155],[.09,.094,.154],[.13,.076,.10]],'#313a3b');
+    rings(side*.11,0,[[.10,.068,.085],[.47,.079,.095],[.83,.104,.12],[.94,.107,.12]],'#475259');
+    rings(side*width,0,[[.79,.057,.063,side*.047],[1.06,.072,.083,side*.035],[1.32,.095,.10],[1.40,.056,.081]],coat);
+    rings(side*(width+.047),.01,[[.65,.036,.045],[.72,.057,.059],[.80,.05,.052]],skin);
+  }
+  rings(0,0,[[room===6||room===9?.63:.83,width*.96,.15],[1.01,width*.82,.135],[1.28,width,.164],[1.39,width,.135],[1.43,.117,.097]],coat);
+  rings(0,0,[[1.39,.086,.083],[1.53,.083,.079]],skin);
+  rings(0,.007,[[1.46,.073,.08],[1.51,.125,.108],[1.63,.152,.144],[1.74,.149,.139],[1.80,.107,.107]],skin);
+  rings(0,-.014,[[1.705,.153,.14],[1.775,.158,.148],[room===9?1.86:1.823,.096,.089]],hair);
+  if(room===7||room===8)rings(0,-.092,[[room===8?1.36:1.52,.11,.068],[1.64,.145,.082],[1.75,.14,.071]],hair);
+  for(const side of [-1,1]){
+    rings(side*.056,.137,[[1.64,.029,.009],[1.653,.027,.01]],'#382f31');
+    rings(side*.055,.133,[[1.677,.036,.012],[1.689,.034,.012]],hair);
+    if(room===6)rings(side*.056,.145,[[1.624,.049,.012],[1.632,.049,.012]],'#394447');
+  }
+  rings(0,.143,[[1.588,.029,.026],[1.65,.014,.012]],skin);
+  rings(0,.121,[[1.548,.034,.009],[1.554,.034,.011]],'#94665e');
+  rings(.11,.14,[[1.18,.036,.014],[1.24,.036,.014]],accent,4);
+  if(room===1)rings(0,0,[[.95,.254,.154],[1,.255,.155]],'#232b2e');
+  if(room===8||room===7)rings(0,0,[[1.39,.121,.105],[1.46,.10,.093]],accent);
+  return faces;
+}
+const suspectMeshes=Object.fromEntries(Object.keys(castDesigns).map(id=>[id,buildSuspect(Number(id))]));
+function drawSuspect(depth){
+  const mesh=suspectMeshes[st.r]; if(!mesh)return;
+  const projected=[];
+  for(const face of mesh){
+    let total=0;
+    const points=face.points.map(([horizontal,height,front])=>{
+      const dx=7.4-front-x,dy=5+horizontal-y;
+      const z=dx*Math.cos(a)+dy*Math.sin(a);
+      const lateral=dy*Math.cos(a)-dx*Math.sin(a);
+      total+=z;
+      return z<.12?null:[320+Math.atan2(lateral,z)*640/1.05,180+(.78-height)*310/z];
+    });
+    if(points.some(point=>!point))continue;
+    const center=points.reduce((sum,p)=>sum+p[0],0)/points.length;
+    const column=Math.max(0,Math.min(319,Math.floor(center/2)));
+    const distance=total/points.length;
+    if(distance<depth[column])projected.push({points,distance,color:face.color});
+  }
+  projected.sort((p,q)=>q.distance-p.distance);
+  for(const face of projected){
+    ctx.beginPath();face.points.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));
+    ctx.closePath();ctx.fillStyle=face.color;ctx.fill();
+  }
+}
+
+function draw(){ctx.fillStyle='#242d2a';ctx.fillRect(0,0,640,180);ctx.fillStyle='#333832';ctx.fillRect(0,180,640,180);let depth=[];for(let i=0;i<320;i++){let ang=a+(i/320-.5)*1.05,d=.03;while(d<20&&!wall(x+Math.cos(ang)*d,y+Math.sin(ang)*d))d+=.035;d*=Math.cos(ang-a);depth[i]=d;let h=Math.min(900,310/d),shade=Math.max(20,130-d*12);ctx.fillStyle='rgb('+shade+','+(shade+9)+','+(shade+4)+')';ctx.fillRect(i*2,180-h/2,2,h);if(i%16===0){ctx.fillStyle='#0002';ctx.fillRect(i*2,180-h/2,2,h)}}let dx=8-x,dy=4.5-y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-a;ang=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(ang)<.53){let sx=320+ang/1.05*640,sz=Math.min(150,95/dist);if(depth[Math.max(0,Math.min(319,Math.floor(sx/2)))]>dist*.85){ctx.fillStyle='#78aa8a';ctx.fillRect(sx-sz/2,180,sz,sz*.7);ctx.fillStyle='#e1f5dd';ctx.font='12px monospace';ctx.fillText('E / 조사',sx-25,175)}}drawSuspect(depth);ctx.fillStyle='#fff';ctx.fillRect(318,178,4,4);ctx.fillStyle='#0004';for(let i=0;i<360;i+=4)ctx.fillRect(0,i,640,1)}
 function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(active){if(!document.hidden)st.time+=dt;let speed=dt*2.5;if(keys.ArrowLeft)a-=dt*1.8;if(keys.ArrowRight)a+=dt*1.8;let f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),nx=x+(Math.cos(a)*f-Math.sin(a)*s)*speed,ny=y+(Math.sin(a)*f+Math.cos(a)*s)*speed;if(!wall(nx,y))x=nx;if(!wall(x,ny))y=ny;let limit=st.difficulty==='easy'?Infinity:st.difficulty==='normal'?1200:900,left=Math.max(0,Math.ceil(limit-st.time));$('clock').textContent=limit===Infinity?'시간 제한 없음':Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left===0){active=false;log('GAME OVER / 수사 시간 초과');}draw()}requestAnimationFrame(frame)}
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;keys[e.key]=true;if(e.key==='e')inspect()});addEventListener('keyup',e=>keys[e.key]=false);document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.k]=false});setInterval(()=>{if(active)save()},2000);requestAnimationFrame(frame);
 </script></html>
