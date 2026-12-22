@@ -1,5 +1,18 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNDEFINED</title><link rel="stylesheet" href="./src/ui/game.css?v=fps3"><main><div id="menu"><h1>UNDEFINED</h1><p>CHAPTER 01 / 폐기 명령</p><p>기밀 연구시설. 프로젝트 책임자가 사망했다. 외부 통신은 차단되었다.</p><select id="difficulty"><option value="easy">쉬움 · 무제한</option><option value="normal">보통 · 20분</option><option value="hard">어려움 · 15분</option></select><button onclick="beginCase(false)">새 사건</button><button onclick="beginCase(true)">이어하기</button><p><small>WASD 이동 · 마우스 시점 · E 조사 · Tab 수사 단말</small></p></div><div id="game" hidden>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNDEFINED</title><link rel="stylesheet" href="./src/ui/game.css?v=guide1"><main><div id="menu"><h1>UNDEFINED</h1><p>CHAPTER 01 / 폐기 명령</p><p>기밀 연구시설. 프로젝트 책임자가 사망했다. 외부 통신은 차단되었다.</p><select id="difficulty"><option value="easy">쉬움 · 무제한</option><option value="normal">보통 · 20분</option><option value="hard">어려움 · 15분</option></select><button onclick="beginCase(false)">새 사건</button><button onclick="beginCase(true)">이어하기</button><p><small>WASD 이동 · 마우스 시점 · E 조사 · Tab 수사 단말</small></p></div><div id="game" hidden>
 <canvas id="view" tabindex="0" width="640" height="360" aria-label="연구소 탐색"></canvas>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">조사관 조작 안내</h2>
+  <dl>
+    <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>앞 · 왼쪽 · 뒤 · 오른쪽 이동</dd>
+    <dt>마우스</dt><dd>움직여서 좌우 360도 회전 및 위아래 보기</dd>
+    <dt><kbd>E</kbd></dt><dd>녹색 조사 지점에 다가가 증거 확인</dd>
+    <dt><kbd>Tab</kbd></dt><dd>지도 · 심문 · 수첩 · 최종 추리 열기</dd>
+    <dt><kbd>Esc</kbd></dt><dd>탐색 중 커서 풀기</dd>
+  </dl>
+  <p>단말에서 <b>탐색 재개</b>를 누르면 다시 움직일 수 있어.</p>
+  <button id="guideStart" onclick="confirmGuide()" autofocus>조사 시작</button>
+  <button onclick="cancelGuide()">메인 메뉴로</button>
+</dialog>
 <header id="hud"><b id="room"></b><span id="clock"></span></header>
 <div id="overlay" hidden>
 <nav aria-label="수사 단말"><button onclick="panel('map')">지도</button><button onclick="panel('talk')">심문</button><button onclick="panel('book')">수사 수첩</button><button onclick="panel('final')">최종 추리</button><button id="back" onclick="explore()">탐색 재개</button></nav>
@@ -27,4 +40,4 @@
 <script src="./src/rendering/scene.js?v=fps3"></script>
 <script src="./src/core/loop.js?v=fps3"></script>
 <script src="./src/psychology/reactions.js?v=fps3"></script>
-<script src="./src/input/controls.js?v=fps3"></script></html>
+<script src="./src/input/controls.js?v=guide1"></script></html>

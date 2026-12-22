@@ -32,8 +32,29 @@ function explore() {
   if (!matchMedia('(pointer:fine)').matches || document.pointerLockElement === view) return;
   try { Promise.resolve(view.requestPointerLock?.()).catch(() => {}); } catch {}
 }
+let resumeAfterGuide = false;
 function beginCase(resume) {
-  start(resume);
+  resumeAfterGuide = resume;
+  $('menu').hidden = true;
+  $('game').hidden = false;
+  $('guideStart').textContent = resume ? '조사 이어하기' : '조사 시작';
+  $('guide').showModal();
+  $('guideStart').focus();
+}
+function cancelGuide() {
+  $('guide').close();
+  $('game').hidden = true;
+  $('menu').hidden = false;
+  $('menu').querySelector(resumeAfterGuide ? 'button:last-of-type' : 'button').focus();
+}
+$('guide').addEventListener('cancel', event => {
+  event.preventDefault();
+  cancelGuide();
+});
+function confirmGuide() {
+  if (!$('guide').open) return;
+  $('guide').close();
+  start(resumeAfterGuide);
   if (active) explore();
   else panel('final');
 }
